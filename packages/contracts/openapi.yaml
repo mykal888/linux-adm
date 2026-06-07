@@ -1,0 +1,140 @@
+openapi: 3.0.3
+info:
+  title: Fleet Management API
+  version: 1.0.0
+  description: API and WebSocket payload contracts for the Nuxt backend and Go agent.
+servers:
+  - url: 'https://panel.example.com/api'
+    description: Production API
+
+paths:
+  /v1/agent/enroll:
+    post:
+      summary: Enroll a new agent
+      description: Exchanges an enrollment token for a permanent agent token and registration credentials.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentRequest'
+      responses:
+        '200':
+          description: Successful enrollment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentResponse'
+        '401':
+          description: Unauthorized or invalid token
+
+components:
+  schemas:
+    EnrollmentRequest:
+      type: object
+      required:
+        - token
+        - hostname
+        - os
+        - kernel
+        - ip
+      properties:
+        token:
+          type: string
+          description: One-time enrollment token
+        hostname:
+          type: string
+        os:
+          type: string
+        kernel:
+          type: string
+        ip:
+          type: string
+
+    EnrollmentResponse:
+      type: object
+      required:
+        - agent_id
+        - agent_token
+      properties:
+        agent_id:
+          type: string
+          format: uuid
+        agent_token:
+          type: string
+          description: Permanent token used for future API and WebSocket auth
+
+    HeartbeatPayload:
+      type: object
+      required:
+        - agent_id
+        - cpu
+        - ram_used
+        - disk_used
+        - uptime
+      properties:
+        agent_id:
+          type: string
+          format: uuid
+        cpu:
+          type: integer
+          description: CPU usage percentage
+        ram_used:
+          type: integer
+          description: Used RAM in MB
+        disk_used:
+          type: integer
+          description: Disk usage percentage
+        uptime:
+          type: integer
+          description: System uptime in seconds
+
+    InventoryPayload:
+      type: object
+      required:
+        - packages_total
+        - updates_available
+        - security_updates
+      properties:
+        packages_total:
+          type: integer
+        updates_available:
+          type: integer
+        security_updates:
+          type: integer
+
+    JobTrigger:
+      type: object
+      required:
+        - job_id
+        - action
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum: [update_packages, install_package, remove_package, inventory_scan, custom_script]
+        payload:
+          type: string
+          description: Optional arguments depending on action
+
+    LogChunk:
+      type: object
+      required:
+        - job_id
+        - type
+        - message
+        - timestamp
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [stdout, stderr]
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time

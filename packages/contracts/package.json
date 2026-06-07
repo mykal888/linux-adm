@@ -1,0 +1,12 @@
+{
+  "name": "@fleet/contracts",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "generate": "openapi-typescript openapi.yaml -o generated/typescript/api.d.ts",
+    "prepublishOnly": "npm run generate"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^6.7.4"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.output/
+.nuxt/
+*.log
+.env
+.DS_Store
+generated/go/
+generated/typescript/
+fleet-agent
