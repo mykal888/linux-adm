@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { Terminal } from '@xterm/xterm'
+import { Loader2 } from 'lucide-vue-next'
 import { FitAddon } from '@xterm/addon-fit'
 import '@xterm/xterm/css/xterm.css'
 
@@ -11,6 +12,7 @@ const serverId = route.params.id
 const { data, pending, refresh } = await useFetch(`/api/v1/servers/${serverId}`)
 
 const terminalRef = ref<HTMLElement | null>(null)
+const isUpdating = ref(false)
 let term: Terminal | null = null
 let fitAddon: FitAddon | null = null
 let ws: WebSocket | null = null
@@ -48,6 +50,9 @@ onUnmounted(() => {
 })
 
 const triggerUpdate = async () => {
+  if (isUpdating.value) return
+
+  isUpdating.value = true
   try {
     term?.writeln('\n$ Triggering update packages...')
     await $fetch(`/api/v1/servers/${serverId}/jobs`, {
@@ -56,6 +61,8 @@ const triggerUpdate = async () => {
     })
   } catch (err: any) {
     term?.writeln('Failed to trigger update: ' + err.message)
+  } finally {
+    isUpdating.value = false
   }
 }
 </script>
@@ -67,8 +74,14 @@ const triggerUpdate = async () => {
         <h2 class="text-3xl font-bold tracking-tight text-white">{{ data?.server?.hostname || 'Server' }}</h2>
         <p class="text-slate-400 mt-1">{{ data?.server?.ip }} • {{ data?.server?.os }}</p>
       </div>
-      <button @click="triggerUpdate" class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-indigo-500 text-white hover:bg-indigo-600 h-10 px-4 py-2">
-        Update Packages
+      <button
+        @click="triggerUpdate"
+        :disabled="isUpdating"
+        :aria-busy="isUpdating"
+        class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium bg-indigo-500 text-white transition-colors hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 py-2"
+      >
+        <Loader2 v-if="isUpdating" class="h-4 w-4 animate-spin" />
+        {{ isUpdating ? 'Updating...' : 'Update Packages' }}
       </button>
     </div>
 

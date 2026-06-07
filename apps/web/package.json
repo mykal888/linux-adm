@@ -34,6 +34,8 @@
     "postcss": "^8.5.15",
     "postgres": "^3.4.9",
     "redis": "^6.0.0",
-    "tailwind-merge": "^3.6.0"
+    "tailwind-merge": "^3.6.0",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.3.3"
   }
 }
