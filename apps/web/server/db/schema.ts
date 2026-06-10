@@ -1,4 +1,4 @@
-import { pgTable, serial, text, varchar, integer, timestamp, boolean, uuid } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, varchar, integer, timestamp, boolean, uuid, index } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -14,6 +14,10 @@ export const agents = pgTable("agents", {
   status: varchar("status", { length: 50 }).notNull().default("offline"),
   last_seen: timestamp("last_seen").defaultNow().notNull(),
   created_at: timestamp("created_at").defaultNow().notNull(),
+}, (table) => {
+  return {
+    lastSeenIdx: index("agents_last_seen_idx").on(table.last_seen),
+  };
 });
 
 export const servers = pgTable("servers", {
@@ -37,6 +41,10 @@ export const servers = pgTable("servers", {
   updates_available: integer("updates_available").default(0),
   security_updates: integer("security_updates").default(0),
   updated_at: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => {
+  return {
+    agentIdIdx: index("servers_agent_id_idx").on(table.agent_id),
+  };
 });
 
 export const jobs = pgTable("jobs", {
@@ -47,6 +55,10 @@ export const jobs = pgTable("jobs", {
   status: varchar("status", { length: 50 }).notNull().default("pending"), // pending, running, completed, failed
   created_at: timestamp("created_at").defaultNow().notNull(),
   updated_at: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => {
+  return {
+    agentIdIdx: index("jobs_agent_id_idx").on(table.agent_id),
+  };
 });
 
 export const logs = pgTable("logs", {
